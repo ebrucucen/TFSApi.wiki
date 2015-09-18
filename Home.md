@@ -1,3 +1,65 @@
+---
+function Get-TFSNew1 ()
+{
+Add-Type -Path "C:\Program Files\Common Files\Microsoft Shared\Team Foundation Server\14.0\Microsoft.TeamFoundation.Client.dll"
+Add-Type -Path "C:\Program Files\Common Files\Microsoft Shared\Team Foundation Server\14.0\Microsoft.TeamFoundation.VersionControl.Client.dll"
+Add-Type -Path "C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\IDE\Extensions\afsnyneq.ukw\Microsoft.TeamFoundation.Build.Client.dll"
+Add-Type -Path "C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\IDE\Extensions\afsnyneq.ukw\Microsoft.TeamFoundation.Build.Common.dll"
+
+#Credentials to connect: 
+[string]$username="..."
+$password=  ConvertTo-SecureString '...' -AsPlainText -Force 
+[string]$tfs13URL="http..."
+[string]$domain="..."
+$credential =  New-Object System.Net.NetworkCredential($username, $password, $domain)
+
+#ByPassProxy Hack:
+$wc = [System.Net.WebClient]::new()
+$wc.UseDefaultCredentials=$true
+$wc.Proxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials
+
+#Create TFS Team Project Collection to set credentials:
+$tpc= New-Object Microsoft.TeamFoundation.Client.TfsTeamProjectCollection($tfs13URL,$credential)
+write-host "AuthorizedIdentity: $($tpc.AuthorizedIdentity)"
+
+#Connect to TFS:
+#$tfs13Object = [Microsoft.TeamFoundation.Client.TeamFoundationServerFactory]::GetServer($tfs13url)
+#$tfs13Object | Add-Member 
+
+ $propertiesToAdd = (
+        ('BS', 'Microsoft.TeamFoundation.Build.Client.IBuildServer', 'C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\IDE\Extensions\afsnyneq.ukw\Microsoft.TeamFoundation.Build.Common.dll'),
+        ('VCS', 'Microsoft.TeamFoundation.VersionControl.Client', 'C:\Program Files\Common Files\Microsoft Shared\Team Foundation Server\14.0\Microsoft.TeamFoundation.VersionControl.Client.dll')
+    )
+    $tfs13Object=New-Object psobject
+    [psobject] $tfs13Object = [Microsoft.TeamFoundation.Client.TeamFoundationServerFactory]::GetServer($tfs13URL)
+    $tfs13Object
+
+    foreach ($entry in $propertiesToAdd) {
+        $tfs13Object.Properties | foreach {
+            if ($_.Name -eq $entry[0]) {
+            write-host "Removing tfsobject: $($_.name)"; $tfs13Object.Properties.Remove($_);}
+         }
+         $myassembly=[System.Reflection.Assembly]::LoadFrom("C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\IDE\Extensions\afsnyneq.ukw\Microsoft.TeamFoundation.Build.Client.dll")
+         $mytype= $myassembly.GetTypes() | where-object {($_.name -eq "IBuildServer")}
+         $mytype.AssemblyQualifiedName
+         $type= [System.Type]::GetType("Microsoft.TeamFoundation.Build.Client.IBuildServer, Microsoft.TeamFoundation.Build.Client.dll, Version=14.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a", $true)
+        
+        $tfs13Object |Add-Member -MemberType ScriptProperty -Name $entry[0] -Value { #Get 
+                $this.GetService($type)
+            } { #Set
+                Add-Type -Path "$($entry[2])"
+                #C:\Program Files (x86)\Microsoft Visual Studio 10.0\Common7\IDE\ReferenceAssemblies\v2.0\Microsoft.TeamFoundation.Build.Common.dll
+                #C:\Program Files (x86)\Microsoft Visual Studio 10.0\Common7\IDE\ReferenceAssemblies\v2.0\Microsoft.TeamFoundation.VersionControl.Client.dll
+            }
+    }
+    return $tfs13Object
+
+
+}
+Get-TFSNew1
+
+-----
+
 Welcome to the TFSApi_GetBuildDefinition wiki!
 # Copy some TFS build defintions from one project collection to another
 
