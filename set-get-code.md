@@ -214,7 +214,7 @@ try{
 
     #"tfs2013 stuff "
     "-"*100
-    $tfsCollectionPath="https://tfspaasnet.axa-cloud.com/tfs/DPTST"
+    $tfsCollectionPath="https://tfs2013:8080/tfs/defaultcollection"
     $tfs13Collection=Get-TeamProjectCollection -CollectionUrl:$tfsCollectionPath
     $versionControlServer13=Get-TfsVersionControlServer -TfsCollection:$tfs13Collection
     "VCS13.AuthorizedIdentity.DisplayName: $($versionControlServer13.AuthorizedIdentity.DisplayName)"
@@ -223,7 +223,7 @@ try{
     #"tfs2010 stuff "
     "-"*100
     Add-Type -AssemblyName "Microsoft.TeamFoundation.VersionControl.Client, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL"
-    $tfsServer10Uri="http://192.168.100.1:8080/tfs/defaultcollection"
+    $tfsServer10Uri="http://tfs2010:8080/tfs/defaultcollection"
     $tfs10Uri = New-object Uri($tfsServer10Uri)
     $teamProjectCollection = [Microsoft.TeamFoundation.Client.TfsTeamProjectCollectionFactory]::GetTeamProjectCollection($tfs10Uri)
     $versionControlServer10 = $teamProjectCollection.GetService([Type]"Microsoft.TeamFoundation.VersionControl.Client.VersionControlServer")
@@ -255,22 +255,22 @@ Main
 <ServerItem>$/</ServerItem>
 <LocalItem>D:\SRC\</LocalItem>
 </Root>
-<Project Name="SandPiper.Services">
+<Project Name="pj1.Services">
 <Mapping>
-    <ServerItem>$/Sandpiper.Services/Dev/15.0700</ServerItem>
-    <LocalItem>\Sandpiper.Services\Dev\15.0700</LocalItem>
+    <ServerItem>$/pj1.Services/Dev/15.0700</ServerItem>
+    <LocalItem>\pj1.Services\Dev\15.0700</LocalItem>
 </Mapping>
 </Project>
-<Project Name="SandPiper.Components">
+<Project Name="pj2.Components">
 <Mapping>
-    <ServerItem>$/Sandpiper.Components/Dev/15.0800</ServerItem>
-    <LocalItem>\Sandpiper.Components\Dev\15.0800</LocalItem>
+    <ServerItem>$/pj2.Components/Dev/15.0800</ServerItem>
+    <LocalItem>\pj2.Components\Dev\15.0800</LocalItem>
 </Mapping>
 </Project>
-<Project Name="ConfigManagement">
+<Project Name="pj3">
 <Mapping>
-    <ServerItem>$/ConfigManagement/Main/Projects</ServerItem>
-    <LocalItem>\ConfigManagement\Main\Projects</LocalItem>
+    <ServerItem>$/pj3/Main/Projects</ServerItem>
+    <LocalItem>\pj3\Main\Projects</LocalItem>
 </Mapping>
 </Project>
 </Collection>
