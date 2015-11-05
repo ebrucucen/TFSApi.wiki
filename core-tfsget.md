@@ -1,8 +1,3 @@
-##############################################################################
-##
-##  Sanjiv Acharya 2014 ALM
-##  
-##############################################################################
 
 #VS2013
 #$refAssembliesV2 = "C:\Program Files (x86)\Microsoft Visual Studio 12.0\Common7\IDE\ReferenceAssemblies\v2.0"
